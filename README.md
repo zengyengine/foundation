@@ -23,10 +23,10 @@ Status: initial version (`0.1.0`). Tested with Zig `0.17.1` and the Zengy revisi
 ## Install
 
 ```sh
-zig fetch --save=zengy_foundation git+https://github.com/zengyengine/foundation#COMMIT
+zig fetch --save=zengy_foundation git+https://github.com/zengyengine/foundation#661d317499a87cdf65e2325e53e47234cc444b4e
 ```
 
-Replace `COMMIT` with the immutable revision you intend to use. `build.zig.zon` of this package pins Zengy for plugin tests and windowed examples. A consumer that only imports the algorithm modules does not need that SDK dependency.
+That revision is the initial published commit. Pin a later commit explicitly when you adopt one. `build.zig.zon` of this package pins Zengy for plugin tests and windowed examples. A consumer that only imports the algorithm modules does not need that SDK dependency.
 
 `build.zig` of your project:
 
