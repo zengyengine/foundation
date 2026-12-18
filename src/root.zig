@@ -17,6 +17,8 @@ pub const zones_fields = @import("zones_fields");
 pub const modifiers = @import("modifiers");
 /// Reusable condition evaluation.
 pub const conditions = @import("conditions");
+/// Exclusive and shared resource reservations.
+pub const reservations = @import("reservations");
 
 test {
     _ = math;
@@ -26,4 +28,5 @@ test {
     _ = zones_fields;
     _ = modifiers;
     _ = conditions;
+    _ = reservations;
 }

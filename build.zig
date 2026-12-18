@@ -8,6 +8,7 @@ const module_names = [_][]const u8{
     "zones_fields",
     "modifiers",
     "conditions",
+    "reservations",
 };
 
 pub fn build(b: *std.Build) void {
@@ -53,6 +54,7 @@ pub fn build(b: *std.Build) void {
         plugin.addImport("engine", sdk.module("engine"));
         plugin.addImport("tags", b.modules.get("tags").?);
         plugin.addImport("zones", b.modules.get("zones").?);
+        plugin.addImport("reservations", b.modules.get("reservations").?);
         const plugin_tests = b.addTest(.{ .root_module = plugin });
         const plugin_step = b.step("test-plugin", "Run optional Zengy plugin tests");
         plugin_step.dependOn(&b.addRunArtifact(plugin_tests).step);
@@ -76,6 +78,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "zones-fields", .path = "examples/zones_fields/main.zig", .imports = &.{ "zones_fields", "fields", "zones" } },
         .{ .name = "modifiers", .path = "examples/modifiers/main.zig", .imports = &.{"modifiers"} },
         .{ .name = "conditions", .path = "examples/conditions/main.zig", .imports = &.{ "conditions", "tags" } },
+        .{ .name = "reservations", .path = "examples/reservations/main.zig", .imports = &.{"reservations"} },
     };
     const run_examples = b.step("run-examples", "Run one usage example per Foundation module");
     inline for (module_examples) |module_example| {

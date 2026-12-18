@@ -1,10 +1,10 @@
 # foundation
 
-Generic primitives for [Zengy](https://github.com/zengyengine/zengy): tags, zones, fields, modifiers, and conditions.
+Generic primitives for [Zengy](https://github.com/zengyengine/zengy): tags, zones, fields, modifiers, conditions, and reservations.
 
 The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.4.
 
-This package does not replace [gameplay](https://github.com/zengyengine/gameplay). That package owns gameplay tag registration, attribute effects, and interaction sessions. Foundation Tags and Modifiers are lower-level building blocks.
+[Gameplay](https://github.com/zengyengine/gameplay) builds on these primitives. Foundation stays independent of gameplay rules. Smart Objects use Reservations. Attributes use Modifiers.
 
 | Module | Import | Needs | What it gives you |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ This package does not replace [gameplay](https://github.com/zengyengine/gameplay
 | Zones + Fields | `@import("zones_fields")` | Zones and Fields | Blend a local field into a global field by zone weight |
 | Modifiers | `@import("modifiers")` | `std` | Ordered `f32` modifiers with handles and expiry |
 | Conditions | `@import("conditions")` | Tags | AND/OR/NOT, tags, numeric compares, diagnostics |
+| Reservations | `@import("reservations")` | `std` | Exclusive or shared capacity, expiry, cancel, generational handles |
 
 The facade `@import("zengy_foundation")` re-exports the same modules.
 
@@ -67,8 +68,9 @@ Optional Zengy plugins, registered explicitly:
 ```zig
 const foundation_plugin = @import("foundation_plugin");
 
-try app.addPlugin(foundation_plugin.TagsPlugin);   // inserts tags.Registry
-try app.addPlugin(foundation_plugin.ZonesPlugin);  // inserts zones.ZoneIndex
+try app.addPlugin(foundation_plugin.TagsPlugin);          // inserts tags.Registry
+try app.addPlugin(foundation_plugin.ZonesPlugin);         // inserts zones.ZoneIndex
+try app.addPlugin(foundation_plugin.ReservationsPlugin);  // inserts reservations.Table
 ```
 
 Plugins are never registered implicitly. After `app.initialize()`, read the resources with `app.resources.get`.
@@ -278,6 +280,34 @@ const diagnosis = conditions.evaluateDiagnose(conditions.compare("distance", .gt
 
 `evaluateDiagnose` records the first failing leaf. Comparisons are `eq`, `ne`, `lt`, `le`, `gt`, and `ge`. `Context.registry` and `Context.user` are available to custom predicates; the built-in tag nodes use the resolved `TagId` and `context.tags`.
 
+## Reservations (`reservations`)
+
+A `Table` reserves exclusive or shared capacity on caller-defined resources. Capacity `1` is exclusive. A larger capacity is shared.
+
+```zig
+var reservations = reservations.Table.init(allocator);
+defer reservations.deinit();
+try reservations.define(resource_id, 1);
+
+const reservation = try reservations.acquire(.{
+    .resource = resource_id,
+    .owner = entity_id,
+    .duration_ticks = 300,
+});
+defer _ = reservations.release(reservation);
+```
+
+| Rule | Behavior |
+| --- | --- |
+| `define` | Declares capacity. Capacity `0` is rejected. A resource with live claims cannot be redefined. |
+| `acquire` | Claims `units` (default 1). The same owner cannot hold two live claims on one resource. |
+| `release` / `cancel` | Frees capacity and invalidates the handle. Stale handles return false. |
+| `cancelOwner` | Releases every live claim of that owner. |
+| `tick` | Decrements timed claims and invalidates handles that reach zero. `duration_ticks = null` never expires. |
+| `acquireBatch` | Resolves conflicts by lower owner id, then original request order. Rejected requests write `null`. |
+
+`isValid`, `claim`, `remaining`, and `capacity` read the current table. Handles are generational: a released slot reused later does not revive an old handle.
+
 ## Examples
 
 Headless examples print one line and exit:
@@ -289,6 +319,7 @@ zig build run-example-fields
 zig build run-example-zones-fields
 zig build run-example-modifiers
 zig build run-example-conditions
+zig build run-example-reservations
 zig build run-examples
 ```
 
@@ -310,7 +341,7 @@ When this repository sits next to a Zengy checkout at `../../..`, the default `w
 | Zones | A sphere and an AABB with blend falloff. Move the mouse to sample both weights. |
 | Fields | A scalar heatmap. The mouse reads the interpolated grid value. |
 
-Tags, Modifiers, and Conditions stay headless because they are data and queries.
+Tags, Modifiers, Conditions, and Reservations stay headless because they are data and queries.
 
 ## Tests
 
@@ -329,4 +360,5 @@ zig build test-consumer
 - Fields in this cut are scalar, `Vec3`, grids, and caller samplers. Color fields and `Vec2` fields are not included.
 - Modifier operations are the fixed set above. Custom operations are not included.
 - ECS tag storage is not included. Attach your own component and query it with this module.
+- Reservations identify resources and owners with caller-chosen integers. They do not move entities or run navigation.
 - Licensed under the MIT License (see `LICENSE`).

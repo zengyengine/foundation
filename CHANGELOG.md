@@ -6,3 +6,4 @@
 - Modifier evaluation includes every live modifier.
 - Zone occupancy events use the caller-provided event allocator.
 - Added one usage example per module, plus windowed Zones and Fields examples.
+- Added Reservations: exclusive or shared capacity, expiry, cancel, owner identity, and generational handles.
