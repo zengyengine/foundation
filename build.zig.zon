@@ -1,0 +1,23 @@
+.{
+    .name = .zengy_foundation,
+    .version = "0.1.0",
+    .fingerprint = 0x6cad50cc51a2b3c4,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .zengy = .{
+            .url = "git+https://github.com/zengyengine/zengy#96b12eaa68ffe1202f154b8e3ca28a76a551c641",
+            .hash = "zengy-0.4.0-QXZEGoUCngMq_Ik-HInd5zFRkC29fElmFWX0o_pdNdo7",
+            .lazy = true,
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "examples",
+        "tests",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+    },
+}
