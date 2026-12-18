@@ -1,7 +1,7 @@
 //! Hierarchical semantic tags with registry-local identifiers.
 //!
 //! Names are interned once. Hot queries use `TagId` values, not strings.
-//! This module is independent of Zengy and of the existing `gameplay-tags` package:
+//! This module is independent of Zengy and of the `gameplay` package:
 //! it is a generic classification primitive for tools, environment, and gameplay.
 
 const std = @import("std");

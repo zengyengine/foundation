@@ -4,7 +4,7 @@ Generic primitives for [Zengy](https://github.com/zengyengine/zengy): tags, zone
 
 The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.4.
 
-This package does not replace [gameplay-tags](https://github.com/zengyengine/gameplay-tags) or [gameplay-attributes](https://github.com/zengyengine/gameplay-attributes). Those packages own gameplay registration, components, and effects. Foundation Tags and Modifiers are lower-level building blocks.
+This package does not replace [gameplay](https://github.com/zengyengine/gameplay). That package owns gameplay tag registration, attribute effects, and interaction sessions. Foundation Tags and Modifiers are lower-level building blocks.
 
 | Module | Import | Needs | What it gives you |
 | --- | --- | --- | --- |
