@@ -89,6 +89,13 @@ pub const Value = struct {
         return .{ .index = index, .generation = 1 };
     }
 
+    /// True when `handle` still refers to a live modifier.
+    pub fn isValid(self: *const Value, handle: Handle) bool {
+        if (handle.index >= self.slots.items.len) return false;
+        const slot = self.slots.items[handle.index];
+        return slot.occupied and slot.generation == handle.generation;
+    }
+
     /// Removes a live modifier. Stale handles return false.
     pub fn remove(self: *Value, handle: Handle) bool {
         if (handle.index >= self.slots.items.len) return false;
@@ -189,6 +196,7 @@ test "priority then insertion order, removal, and expiry" {
     const timed = try speed.add(.{ .operation = .{ .override = 3 }, .priority = 10, .duration_ticks = 2 });
     try std.testing.expectEqual(@as(f32, 3), try speed.evaluate());
     speed.tick(2);
+    try std.testing.expect(!speed.isValid(timed));
     try std.testing.expect(!speed.remove(timed));
     try std.testing.expectApproxEqAbs(@as(f32, 18), try speed.evaluate(), 1e-5);
 }

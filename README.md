@@ -248,7 +248,7 @@ speed.tick(2);                 // drops the expired override
 _ = speed.remove(freeze);      // false: the handle is already stale
 ```
 
-`evaluate` returns `error{OutOfMemory}!f32` and reuses a cache until the next mutation. `setBase` replaces the unmodified base. `removeSource` drops every modifier with that `source`. `duration_ticks = null` means permanent. `modifiers.apply` applies a caller-ordered slice and does not sort.
+`evaluate` returns `error{OutOfMemory}!f32` and reuses a cache until the next mutation. `setBase` replaces the unmodified base. `isValid` reports whether a modifier handle is still live. `removeSource` drops every modifier with that `source`. `duration_ticks = null` means permanent. `modifiers.apply` applies a caller-ordered slice and does not sort.
 
 ## Conditions (`conditions`)
 
@@ -300,6 +300,7 @@ defer _ = reservations.release(reservation);
 | Rule | Behavior |
 | --- | --- |
 | `define` | Declares capacity. Capacity `0` is rejected. A resource with live claims cannot be redefined. |
+| `remove` | Drops an unused resource. Live claims return `error.Occupied`. An unknown resource returns `error.UnknownResource`. |
 | `acquire` | Claims `units` (default 1). The same owner cannot hold two live claims on one resource. |
 | `release` / `cancel` | Frees capacity and invalidates the handle. Stale handles return false. |
 | `cancelOwner` | Releases every live claim of that owner. |

@@ -165,6 +165,13 @@ pub const Table = struct {
         return self.resources.items[index].capacity;
     }
 
+    /// Drops an unused resource. Live claims return `error.Occupied`.
+    pub fn remove(self: *Table, resource: ResourceId) Error!void {
+        const index = self.resourceIndex(resource) orelse return error.UnknownResource;
+        if (self.resources.items[index].used != 0) return error.Occupied;
+        _ = self.resources.orderedRemove(index);
+    }
+
     /// Advances timed reservations and invalidates expired handles.
     pub fn tick(self: *Table, ticks: u32) void {
         if (ticks == 0) return;
@@ -312,4 +319,20 @@ test "shared capacity, expiry, owner cancel, and deterministic conflicts" {
     table.tick(2);
     try std.testing.expect(!table.isValid(expiring));
     try std.testing.expectEqual(@as(u32, 1), table.remaining(4));
+}
+
+test "unused resources can be removed" {
+    var table = Table.init(std.testing.allocator);
+    defer table.deinit();
+    try table.define(9, 1);
+    try table.remove(9);
+    try std.testing.expectEqual(@as(u32, 0), table.capacity(9));
+    try std.testing.expectError(error.UnknownResource, table.remove(9));
+
+    try table.define(9, 2);
+    const held = try table.acquire(.{ .resource = 9, .owner = 1 });
+    try std.testing.expectError(error.Occupied, table.remove(9));
+    try std.testing.expect(table.release(held));
+    try table.remove(9);
+    try std.testing.expectEqual(@as(u32, 0), table.capacity(9));
 }
