@@ -330,9 +330,9 @@ Windowed examples need SDL3, the desktop Zengy profile, and wgpu-native:
 # from a Zengy checkout
 python3 tools/wgpu/install_wgpu.py --output .deps/wgpu-native
 
-zig build run-example-zones-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
-zig build run-example-fields-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
-zig build run-examples-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
+zig build run-example-zones-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
+zig build run-example-fields-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
+zig build run-examples-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
 ```
 
 When this repository sits next to a Zengy checkout at `../../..`, the default `wgpu-root` points at that checkout's `.deps/wgpu-native`. Pass `-Dwgpu-root` otherwise. Escape or the close button ends the window. `ZENGY_EXAMPLE_FRAMES=12` exits after 12 frames.
@@ -348,7 +348,7 @@ Tags, Modifiers, Conditions, and Reservations stay headless because they are dat
 
 ```sh
 zig build test --summary all
-zig build test-plugin
+zig build test-plugin -Dwith-zengy=true
 zig build test-consumer
 ```
 
