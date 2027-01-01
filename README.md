@@ -2,7 +2,7 @@
 
 Generic primitives for [Zengy](https://github.com/zengyengine/zengy): tags, zones, fields, modifiers, conditions, and reservations.
 
-The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.4.
+The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.5.
 
 [Gameplay](https://github.com/zengyengine/gameplay) builds on these primitives. Foundation stays independent of gameplay rules. Smart Objects use Reservations. Attributes use Modifiers.
 
@@ -330,9 +330,9 @@ Windowed examples need SDL3, the desktop Zengy profile, and wgpu-native:
 # from a Zengy checkout
 python3 tools/wgpu/install_wgpu.py --output .deps/wgpu-native
 
-zig build run-example-zones-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
-zig build run-example-fields-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
-zig build run-examples-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native
+zig build run-example-zones-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
+zig build run-example-fields-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
+zig build run-examples-visual -Dwgpu-root=/absolute/path/to/.deps/wgpu-native -Dwith-zengy=true
 ```
 
 When this repository sits next to a Zengy checkout at `../../..`, the default `wgpu-root` points at that checkout's `.deps/wgpu-native`. Pass `-Dwgpu-root` otherwise. Escape or the close button ends the window. `ZENGY_EXAMPLE_FRAMES=12` exits after 12 frames.
@@ -348,11 +348,11 @@ Tags, Modifiers, Conditions, and Reservations stay headless because they are dat
 
 ```sh
 zig build test --summary all
-zig build test-plugin
+zig build test-plugin -Dwith-zengy=true
 zig build test-consumer
 ```
 
-`zig build test` runs the unit tests, the headless examples, and the Zones-only consumer. Plugin tests run when the Zengy dependency resolves. The algorithm modules do not need a window or a GPU.
+`zig build test` runs the unit tests, the headless examples, and the Zones-only consumer. The Zengy plugin and visual examples are opt-in with `-Dwith-zengy=true`; plain module imports and headless tests do not resolve the SDK. The algorithm modules do not need a window or a GPU.
 
 ## Limits and notes
 
