@@ -47,21 +47,21 @@ pub fn build(b: *std.Build) void {
     }
 
     if (with_zengy) {
-    if (b.lazyDependency("zengy", .{ .target = target, .optimize = optimize, .@"sdk-only" = true })) |sdk| {
-        const plugin = b.addModule("foundation_plugin", .{
-            .root_source_file = b.path("src/plugin.zig"),
-            .target = target,
-            .optimize = optimize,
-        });
-        plugin.addImport("engine", sdk.module("engine"));
-        plugin.addImport("tags", b.modules.get("tags").?);
-        plugin.addImport("zones", b.modules.get("zones").?);
-        plugin.addImport("reservations", b.modules.get("reservations").?);
-        const plugin_tests = b.addTest(.{ .root_module = plugin });
-        const plugin_step = b.step("test-plugin", "Run optional Zengy plugin tests");
-        plugin_step.dependOn(&b.addRunArtifact(plugin_tests).step);
-        test_step.dependOn(plugin_step);
-    }
+        if (b.lazyDependency("zengy", .{ .target = target, .optimize = optimize, .@"sdk-only" = true })) |sdk| {
+            const plugin = b.addModule("foundation_plugin", .{
+                .root_source_file = b.path("src/plugin.zig"),
+                .target = target,
+                .optimize = optimize,
+            });
+            plugin.addImport("engine", sdk.module("engine"));
+            plugin.addImport("tags", b.modules.get("tags").?);
+            plugin.addImport("zones", b.modules.get("zones").?);
+            plugin.addImport("reservations", b.modules.get("reservations").?);
+            const plugin_tests = b.addTest(.{ .root_module = plugin });
+            const plugin_step = b.step("test-plugin", "Run optional Zengy plugin tests");
+            plugin_step.dependOn(&b.addRunArtifact(plugin_tests).step);
+            test_step.dependOn(plugin_step);
+        }
     }
 
     const example_mod = b.createModule(.{
