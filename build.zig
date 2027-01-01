@@ -14,6 +14,7 @@ const module_names = [_][]const u8{
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const with_zengy = b.option(bool, "with-zengy", "Build optional Zengy plugins and visual examples") orelse false;
 
     const foundation = b.addModule("zengy_foundation", .{
         .root_source_file = b.path("src/root.zig"),
@@ -45,6 +46,7 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&b.addRunArtifact(module_tests).step);
     }
 
+    if (with_zengy) {
     if (b.lazyDependency("zengy", .{ .target = target, .optimize = optimize, .@"sdk-only" = true })) |sdk| {
         const plugin = b.addModule("foundation_plugin", .{
             .root_source_file = b.path("src/plugin.zig"),
@@ -59,6 +61,7 @@ pub fn build(b: *std.Build) void {
         const plugin_step = b.step("test-plugin", "Run optional Zengy plugin tests");
         plugin_step.dependOn(&b.addRunArtifact(plugin_tests).step);
         test_step.dependOn(plugin_step);
+    }
     }
 
     const example_mod = b.createModule(.{
@@ -112,10 +115,12 @@ pub fn build(b: *std.Build) void {
     consumer_step.dependOn(&b.addRunArtifact(zones_consumer).step);
     test_step.dependOn(consumer_step);
 
-    addVisualExamples(b, target, optimize, &.{
-        .{ .name = "zones", .path = "examples/zones_visual/main.zig", .imports = &.{"zones"} },
-        .{ .name = "fields", .path = "examples/fields_visual/main.zig", .imports = &.{"fields"} },
-    });
+    if (with_zengy) {
+        addVisualExamples(b, target, optimize, &.{
+            .{ .name = "zones", .path = "examples/zones_visual/main.zig", .imports = &.{"zones"} },
+            .{ .name = "fields", .path = "examples/fields_visual/main.zig", .imports = &.{"fields"} },
+        });
+    }
 }
 
 const VisualExample = struct {
