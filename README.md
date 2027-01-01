@@ -2,7 +2,7 @@
 
 Generic primitives for [Zengy](https://github.com/zengyengine/zengy): tags, zones, fields, modifiers, conditions, and reservations.
 
-The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.4.
+The algorithm modules depend only on `std`. Import them from a tool, a dedicated server, or a game without starting a Zengy `App`. Optional plugins live in `foundation_plugin` and target Zengy 0.5.
 
 [Gameplay](https://github.com/zengyengine/gameplay) builds on these primitives. Foundation stays independent of gameplay rules. Smart Objects use Reservations. Attributes use Modifiers.
 
@@ -352,7 +352,7 @@ zig build test-plugin
 zig build test-consumer
 ```
 
-`zig build test` runs the unit tests, the headless examples, and the Zones-only consumer. Plugin tests run when the Zengy dependency resolves. The algorithm modules do not need a window or a GPU.
+`zig build test` runs the unit tests, the headless examples, and the Zones-only consumer. The Zengy plugin and visual examples are opt-in with `-Dwith-zengy=true`; plain module imports and headless tests do not resolve the SDK. The algorithm modules do not need a window or a GPU.
 
 ## Limits and notes
 
